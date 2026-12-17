@@ -402,10 +402,8 @@ impl WindowsWindowInner {
         unsafe {
             let _ = ShowWindow(self.hwnd, show);
         }
-        // The worker can skip the initial request while the HWND is hidden,
-        // leaving it pending with no wake queued. Wake it now that the window
-        // is visible so later input can schedule frames normally.
-        self.state.fast_frame_request.start();
+        // The worker may have parked the first request before ShowWindow.
+        self.state.fast_frame_request.wake_for_frame();
     }
 
     pub(crate) fn system_settings(&self) -> &WindowsSystemSettings {
